@@ -63,12 +63,24 @@ trait Sluggable
     }
 
     /**
-     * Getting slug with the key.
+     * The slug prefixed with the model key ("12-hello-world"), or the key alone
+     * when there is no slug. A *Translation model uses its parent's key.
      *
      * @return string
      */
     public function getSlugWithKeyAttribute()
     {
+        return $this->slugWithKey();
+    }
+
+    /**
+     * The slug prefixed with the model key, or the key alone when there is no
+     * slug. A translated slug is read in $locale (the current locale when null),
+     * never in a fallback locale.
+     */
+    public function slugWithKey(?string $locale = null): string
+    {
+        $key = $this->getKey();
         $isTranslatable = substr(__CLASS__, -11) == 'Translation';
         $class = substr(__CLASS__, 0, -11);
 
@@ -76,11 +88,18 @@ trait Sluggable
             $relation = Str::camel(class_basename($class));
 
             if (method_exists($this, $relation)) {
-                return implode('-', [$this->getAttribute(Str::snake($relation).'_id'), $this->getAttribute('slug')]);
+                $key = $this->getAttribute(Str::snake($relation).'_id');
             }
         }
 
-        return implode('-', [$this->getKey(), $this->getAttribute('slug')]);
+        $slug = $this->isTranslatedSlug('slug')
+            ? $this->translationValue('slug', $locale ?? $this->currentSlugLocale())
+            : $this->getAttribute('slug');
+
+        $key = is_scalar($key) ? (string) $key : '';
+        $slug = is_scalar($slug) ? (string) $slug : '';
+
+        return $slug === '' ? $key : $key.'-'.$slug;
     }
 
     /**

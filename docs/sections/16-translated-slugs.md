@@ -41,6 +41,14 @@ Page::findBySlugOrFail($slug, ['*'], 'ar');
 Page::query()->whereSlug('من-نحن', 'ar')->first();
 ```
 
+`slug_with_key` uses the current locale's slug, and `slugWithKey()` takes a locale. Without a slug in that locale, it is the key alone, never another locale's slug:
+
+```php
+$page->slug_with_key;        // "7-about-us" in English
+$page->slugWithKey('ar');    // "7-من-نحن"
+$english->slugWithKey('ar'); // "8" (no Arabic slug)
+```
+
 ### Rules
 
 - A locale gets a slug when its source has a value and its slug is empty (`on_create`), also when the locale is added later.

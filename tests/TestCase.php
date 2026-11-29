@@ -51,6 +51,19 @@ abstract class TestCase extends Orchestra
             $table->unique(['table_post_id', 'locale']);
         });
 
+        Schema::create('articles', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->timestamps();
+        });
+
+        Schema::create('article_translations', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('article_id');
+            $table->string('locale');
+            $table->string('title')->nullable();
+            $table->string('slug')->nullable();
+        });
+
         Schema::create('posts', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('category_id')->nullable();

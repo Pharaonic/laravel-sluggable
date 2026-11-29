@@ -81,10 +81,12 @@ public function getRouteKeyName()
 
 ### Slug With Key
 
-The `slug_with_key` attribute prefixes the slug with the model key, which is handy for URLs that must stay unique even if slugs repeat:
+The `slug_with_key` attribute (or the `slugWithKey()` method) prefixes the slug with the model key, which is handy for URLs that must stay unique even if slugs repeat. Without a slug, it is the key alone:
 
 ```php
 $post->slug_with_key; // "1-hello-world"
+$post->slugWithKey(); // "1-hello-world"
+$draft->slug_with_key; // "2" (no slug)
 ```
 
 For models whose class name ends with `Translation` (such as `PostTranslation`), the key of the parent model (`post_id`) is used instead.

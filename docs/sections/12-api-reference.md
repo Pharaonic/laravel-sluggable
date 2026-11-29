@@ -16,7 +16,8 @@ All methods live on the `Pharaonic\Laravel\Sluggable\Sluggable` trait.
 | `Model::findBySlug(string $slug, array $columns = ['*'], ?string $locale = null)` | First model whose `slug` matches; a translated slug in `$locale` (the current locale when `null`). | `Model` or `null` |
 | `Model::findBySlugOrFail(string $slug, array $columns = ['*'], ?string $locale = null)` | Same, but throws when missing. | `Model` (throws `ModelNotFoundException`) |
 | `Model::whereSlug(string $slug, ?string $locale = null)` | Query scope on the `slug` column, or on one locale of a translated slug. | `Builder` |
-| `$model->slug_with_key` | `{key}-{slug}`, using the parent key for `*Translation` models. | `string` |
+| `$model->slugWithKey(?string $locale = null)` | `{key}-{slug}`, or the key alone without a slug; using the parent key for `*Translation` models. A translated slug is read in `$locale` (the current locale when `null`), with no fallback. | `string` |
+| `$model->slug_with_key` | `slugWithKey()` in the current locale. | `string` |
 
 `findBySlug`, `findBySlugOrFail`, `whereSlug` and `slug_with_key` use the `slug` column. For other slug columns, query them directly: `Post::where('seo_slug', $slug)->first()`.
 

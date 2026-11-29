@@ -9,6 +9,7 @@
   - [Callable Sources](#callable-sources)
   - [Per-Slug Options](#per-slug-options)
   - [Unique Slugs](#unique-slugs)
+  - [Translated Slugs](#translated-slugs)
   - [Updates & Manual Slugs](#updates)
   - [Migration Macro](#migration-macro)
   - [Blade Directive](#blade-directive)

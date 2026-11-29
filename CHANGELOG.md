@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## 8.3.0 - Unreleased
+
+### Added
+
+- `slugWithKey(?string $locale = null)`: the slug prefixed with the model key, with the slug of a translated model read in `$locale` (the current locale when `null`). The `slug_with_key` attribute uses it.
+
+### Behavior Changes from 8.2.x
+
+- `slug_with_key` is the key alone when there is no slug (`"5"`), instead of the key with a trailing dash (`"5-"`).
+- On a translated slug, `slug_with_key` uses the current locale's slug only. It no longer falls back to the fallback locale's slug, as `findBySlug()` doesn't.
+
 ## 8.2.0 - 2026-11-29
 
 ### Added

@@ -13,9 +13,9 @@ All methods live on the `Pharaonic\Laravel\Sluggable\Sluggable` trait.
 
 | Method | Description | Returns |
 | --- | --- | --- |
-| `Model::findBySlug(string $slug, array $columns = ['*'])` | First model whose `slug` matches. | `Model` or `null` |
-| `Model::findBySlugOrFail(string $slug, array $columns = ['*'])` | Same, but throws when missing. | `Model` (throws `ModelNotFoundException`) |
-| `Model::whereSlug(string $slug)` | Query scope on the `slug` column. | `Builder` |
+| `Model::findBySlug(string $slug, array $columns = ['*'], ?string $locale = null)` | First model whose `slug` matches; a translated slug in `$locale` (the current locale when `null`). | `Model` or `null` |
+| `Model::findBySlugOrFail(string $slug, array $columns = ['*'], ?string $locale = null)` | Same, but throws when missing. | `Model` (throws `ModelNotFoundException`) |
+| `Model::whereSlug(string $slug, ?string $locale = null)` | Query scope on the `slug` column, or on one locale of a translated slug. | `Builder` |
 | `$model->slug_with_key` | `{key}-{slug}`, using the parent key for `*Translation` models. | `string` |
 
 `findBySlug`, `findBySlugOrFail`, `whereSlug` and `slug_with_key` use the `slug` column. For other slug columns, query them directly: `Post::where('seo_slug', $slug)->first()`.
@@ -24,7 +24,7 @@ All methods live on the `Pharaonic\Laravel\Sluggable\Sluggable` trait.
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `source` | — | Attribute name or callable. Per-slug only. |
+| `source` | — | Attribute name or callable. Per-slug only. A callable receives the model, and the locale for a [translated slug](#translated-slugs). |
 | `separator` | `-` | Word and suffix separator. |
 | `unique` | `true` | Append `-2`, `-3`, ... on collisions. |
 | `on_create` | `true` | Generate on create (config only). |

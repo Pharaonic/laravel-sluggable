@@ -2,19 +2,16 @@
 
 namespace Pharaonic\Laravel\Sluggable\Tests\Fixtures;
 
-use Illuminate\Database\Eloquent\Model;
 use Pharaonic\Laravel\Sluggable\Sluggable;
 use Pharaonic\Laravel\Translatable\Contracts\JsonTranslatable;
-use Pharaonic\Laravel\Translatable\Translatable;
 
 /**
- * The same as TranslatedPost with the traits in the other order, regenerating on update.
+ * The same as TranslatedPost with Translatable booted before Sluggable, regenerating on update.
  *
  * @property int $id
  */
-class TranslatableFirstPost extends Model implements JsonTranslatable
+class TranslatableFirstPost extends TranslatableModel implements JsonTranslatable
 {
-    use Translatable;
     use Sluggable;
 
     protected $table = 'translated_posts';

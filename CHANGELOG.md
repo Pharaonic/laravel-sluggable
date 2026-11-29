@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## 8.2.0 - Unreleased
+
+### Added
+
+- Translated slugs: with Laravel Translatable 8.1+, a slug column that is one of the model's translated fields gets one slug per locale, made from the source in that locale and unique within it, on the json, columns and table strategies. Slugs are made in Translatable's `savingTranslations` event, so the trait order doesn't matter.
+- An optional `$locale` argument on `findBySlug()`, `findBySlugOrFail()` and the `whereSlug()` scope, for translated slugs: the current locale when `null`, with no fallback.
+- A callable source receives the locale as its second argument for a translated slug.
+
+### Compatibility
+
+- Laravel Translatable is suggested, not required. Models without a translated slug behave as before.
+
 ## 8.1.0 - 2026-10-27
 
 ### Added

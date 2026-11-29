@@ -18,6 +18,10 @@ use ReflectionClass;
  * Advanced API: public function sluggable(): array          // column => source|options
  *
  * Priority: sluggable() method, class attributes, then property; never merged.
+ *
+ * A slug column that is a translated field of a Laravel Translatable model
+ * (6.1+) gets one slug per locale, made from the source in that locale and
+ * unique within it, when the model's translations are saved.
  */
 trait Sluggable
 {
@@ -53,6 +57,11 @@ trait Sluggable
         static::updating(function (self $model) {
             $model->generateSlugs(true);
         });
+
+        // Fired by Laravel Translatable before it collects the translations to save.
+        static::registerModelEvent('savingTranslations', function (self $model) {
+            $model->generateTranslatedSlugs();
+        });
     }
 
     /**
@@ -77,13 +86,20 @@ trait Sluggable
     }
 
     /**
-     * Conditional Where for Slug
+     * Conditional Where for Slug. A translated slug is matched in $locale
+     * (the current locale when null) only, never in a fallback locale.
      *
      * @param  Builder<static>  $scope
      * @return Builder<static>
      */
-    public function scopeWhereSlug(Builder $scope, string $slug)
+    public function scopeWhereSlug(Builder $scope, string $slug, ?string $locale = null)
     {
+        if ($this->isTranslatedSlug('slug')) {
+            return $scope->where(function (Builder $query) use ($slug, $locale) {
+                $this->whereTranslatedSlug($query, 'slug', $slug, $locale ?? $this->currentSlugLocale());
+            });
+        }
+
         return $scope->where('slug', $slug);
     }
 
@@ -91,24 +107,32 @@ trait Sluggable
      * Find a model by its slug.
      *
      * @param  array<int, string>  $columns  The columns to select.
+     * @param  string|null  $locale  For a translated slug; the current locale when null.
      * @return \Illuminate\Database\Eloquent\Model|object|null
      */
-    public static function findBySlug(string $slug, array $columns = ['*'])
+    public static function findBySlug(string $slug, array $columns = ['*'], ?string $locale = null)
     {
-        return static::query()->where('slug', $slug)->first($columns);
+        $query = static::query();
+        self::callIfExists($query->getModel(), 'scopeWhereSlug', [$query, $slug, $locale]);
+
+        return $query->first($columns);
     }
 
     /**
      * Find a model by its slug or throw an exception.
      *
      * @param  array<int, string>  $columns  The columns to select.
+     * @param  string|null  $locale  For a translated slug; the current locale when null.
      * @return \Illuminate\Database\Eloquent\Model|object
      *
      * @throws \Illuminate\Database\Eloquent\ModelNotFoundException
      */
-    public static function findBySlugOrFail(string $slug, array $columns = ['*'])
+    public static function findBySlugOrFail(string $slug, array $columns = ['*'], ?string $locale = null)
     {
-        return static::query()->where('slug', $slug)->firstOrFail($columns);
+        $query = static::query();
+        self::callIfExists($query->getModel(), 'scopeWhereSlug', [$query, $slug, $locale]);
+
+        return $query->firstOrFail($columns);
     }
 
     /**
@@ -118,8 +142,8 @@ trait Sluggable
      */
     protected function getSluggableDefinitions(): array
     {
-        if (method_exists($this, 'sluggable')) {
-            $definitions = $this->sluggable();
+        if (is_array($definitions = self::callIfExists($this, 'sluggable'))) {
+            // The sluggable() method wins over attributes and the property.
         } elseif (($definitions = $this->getSluggableAttributeDefinitions()) !== []) {
             // Class attributes override the legacy property as a complete set.
         } elseif (! empty($this->sluggable)) {
@@ -184,6 +208,11 @@ trait Sluggable
     protected function generateSlugs(bool $updating): void
     {
         foreach ($this->getSluggableDefinitions() as $column => $options) {
+            // Translated slugs are made per locale in generateTranslatedSlugs().
+            if ($this->isTranslatedSlug($column)) {
+                continue;
+            }
+
             if ($updating) {
                 if (! $options['on_update'] || $this->isDirty($column)) {
                     continue;
@@ -212,14 +241,160 @@ trait Sluggable
     }
 
     /**
-     * Slugify the source value; null when the result is empty.
+     * Generate the translated slugs, one per locale, before the translations are saved.
+     *
+     * A locale without a slug gets one when on_create is on; an existing slug is
+     * regenerated only when on_update is on, its source changed in that locale
+     * and the slug was not changed by hand.
+     */
+    protected function generateTranslatedSlugs(): void
+    {
+        foreach ($this->getSluggableDefinitions() as $column => $options) {
+            if (! $this->isTranslatedSlug($column)) {
+                continue;
+            }
+
+            foreach ($this->translatedSlugLocales($options['source']) as $locale) {
+                $current = (string) $this->translationValue($column, $locale);
+
+                if ($current === '') {
+                    if (! $options['on_create']) {
+                        continue;
+                    }
+                } elseif (! $options['on_update'] || $this->translationIsDirty($column, $locale) || ! $this->slugSourceIsDirty($options['source'], $locale)) {
+                    continue;
+                }
+
+                $slug = $this->makeSlug($options, $locale);
+
+                if ($current !== '' && $slug !== null && $this->isSameSlug($current, $slug, $options['separator'])) {
+                    continue;
+                }
+
+                if ($slug !== null && $options['unique']) {
+                    $slug = $this->makeTranslatedSlugUnique($column, $slug, $locale, $options);
+                }
+
+                if ($slug !== null) {
+                    self::callIfExists($this, 'setTranslation', [$column, $locale, $slug]);
+                }
+            }
+        }
+    }
+
+    /**
+     * Whether the column is a translated field of a Laravel Translatable model.
+     */
+    protected function isTranslatedSlug(string $column): bool
+    {
+        return self::callIfExists($this, 'isTranslatableField', [$column]) === true;
+    }
+
+    /**
+     * The locales to slug: those of a translated source, otherwise those the model has.
+     *
+     * @param  mixed  $source
+     * @return list<string>
+     */
+    protected function translatedSlugLocales($source): array
+    {
+        $locales = [];
+
+        if (is_string($source) && $this->isTranslatedSlug($source)) {
+            $values = self::callIfExists($this, 'getTranslations', [$source]);
+
+            foreach (is_array($values) ? $values : [] as $locale => $value) {
+                if ($value !== null && $value !== '') {
+                    $locales[] = (string) $locale;
+                }
+            }
+
+            return $locales;
+        }
+
+        $translated = self::callIfExists($this, 'getTranslatedLocales');
+
+        foreach (is_array($translated) ? $translated : [] as $locale) {
+            $locales[] = (string) $locale;
+        }
+
+        return $locales !== [] ? $locales : [$this->currentSlugLocale()];
+    }
+
+    /**
+     * @param  mixed  $source
+     */
+    protected function slugSourceIsDirty($source, string $locale): bool
+    {
+        if (! is_string($source)) {
+            return true;
+        }
+
+        return $this->isTranslatedSlug($source) ? $this->translationIsDirty($source, $locale) : $this->isDirty($source);
+    }
+
+    /**
+     * @return mixed
+     */
+    protected function translationValue(string $field, string $locale)
+    {
+        return self::callIfExists($this, 'getTranslation', [$field, $locale]);
+    }
+
+    protected function translationIsDirty(string $field, string $locale): bool
+    {
+        return self::callIfExists($this, 'isTranslationDirty', [$field, $locale]) === true;
+    }
+
+    /**
+     * An exact (or, with $like, an "or like") condition on one locale of a translated slug.
+     *
+     * @param  Builder<static>  $query
+     */
+    protected function whereTranslatedSlug(Builder $query, string $column, string $value, string $locale, bool $like = false): void
+    {
+        self::callIfExists($this, $like ? 'scopeOrWhereTranslationLike' : 'scopeWhereTranslation', [$query, $column, $value, $locale]);
+    }
+
+    /**
+     * Call a Laravel Translatable method when the object has it, null otherwise.
+     * Sluggable never requires Translatable, so its methods are called by name.
+     *
+     * @param  array<int, mixed>  $arguments
+     * @return mixed
+     */
+    protected static function callIfExists(object $target, string $method, array $arguments = [])
+    {
+        $callback = [$target, $method];
+
+        return method_exists($target, $method) && is_callable($callback) ? $callback(...$arguments) : null;
+    }
+
+    protected function currentSlugLocale(): string
+    {
+        $locale = config('app.locale');
+
+        return is_string($locale) && $locale !== '' ? $locale : 'en';
+    }
+
+    /**
+     * Slugify the source value; null when the result is empty. For a translated
+     * slug, the source is read in $locale; a callable source receives it as its
+     * second argument.
      *
      * @param  array<string, mixed>  $options
      */
-    protected function makeSlug(array $options): ?string
+    protected function makeSlug(array $options, ?string $locale = null): ?string
     {
         $source = $options['source'];
-        $value = is_string($source) ? $this->getAttribute($source) : $source($this);
+
+        if (! is_string($source)) {
+            $value = $source($this, $locale);
+        } elseif ($locale !== null && $this->isTranslatedSlug($source)) {
+            $value = $this->translationValue($source, $locale);
+        } else {
+            $value = $this->getAttribute($source);
+        }
 
         $slug = Slugify::of((string) $value, new SlugOptions(
             $options['separator'],
@@ -261,6 +436,61 @@ trait Sluggable
             ->pluck($column)
             ->all();
 
+        return $this->nextFreeSlug($slug, $taken, $options, $shortened, function (string $base) use ($column, $options) {
+            return $this->makeSlugUnique($column, $base, $options, true);
+        });
+    }
+
+    /**
+     * The same as makeSlugUnique(), within one locale of a translated slug.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    protected function makeTranslatedSlugUnique(string $column, string $slug, string $locale, array $options, bool $shortened = false): string
+    {
+        $separator = $options['separator'];
+        $query = $this->newQuery();
+
+        if ($options['include_trashed']) {
+            $query->withoutGlobalScope(SoftDeletingScope::class);
+        }
+
+        if ($this->exists) {
+            $query->whereKeyNot($this->getKey());
+        }
+
+        // The like pattern is not escaped: a wildcard only matches more rows, and
+        // nextFreeSlug() keeps exact suffixes only.
+        $candidates = $query
+            ->where(function (Builder $query) use ($column, $slug, $separator, $locale) {
+                $this->whereTranslatedSlug($query, $column, $slug, $locale);
+                $this->whereTranslatedSlug($query, $column, $slug.$separator.'%', $locale, true);
+            })
+            ->get();
+
+        $taken = [];
+
+        foreach ($candidates as $candidate) {
+            $taken[] = self::callIfExists($candidate, 'getTranslation', [$column, $locale]);
+        }
+
+        return $this->nextFreeSlug($slug, $taken, $options, $shortened, function (string $base) use ($column, $locale, $options) {
+            return $this->makeTranslatedSlugUnique($column, $base, $locale, $options, true);
+        });
+    }
+
+    /**
+     * The slug itself when free, otherwise slug + separator + next suffix,
+     * shortened (and looked up again through $again) to fit max_length.
+     *
+     * @param  array<int, mixed>  $taken
+     * @param  array<string, mixed>  $options
+     * @param  callable(string): string  $again
+     */
+    protected function nextFreeSlug(string $slug, array $taken, array $options, bool $shortened, callable $again): string
+    {
+        $separator = $options['separator'];
+
         if (! $shortened && ! in_array($slug, $taken, true)) {
             return $slug;
         }
@@ -286,7 +516,7 @@ trait Sluggable
 
             // The shortened base has its own suffixes, so look them up again.
             if ($base !== '' && $base !== $slug) {
-                return $this->makeSlugUnique($column, $base, $options, true);
+                return $again($base);
             }
         }
 

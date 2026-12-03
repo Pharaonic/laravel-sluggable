@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Sluggable;
 
 use Illuminate\Database\Eloquent\Builder;
@@ -10,6 +12,7 @@ use Pharaonic\Laravel\Sluggable\Attributes\Slug;
 use Pharaonic\Slugify\Slugify;
 use Pharaonic\Slugify\SlugOptions;
 use ReflectionClass;
+use Stringable;
 
 /**
  * Simple API:   protected $sluggable = 'title';            // title -> slug
@@ -20,6 +23,8 @@ use ReflectionClass;
  * A slug column that is a translated field of a Laravel Translatable model
  * (6.1+) gets one slug per locale, made from the source in that locale and
  * unique within it, when the model's translations are saved.
+ *
+ * @phpstan-type SluggableOptions array{source: mixed, separator: string, unique: bool, on_create: bool, on_update: bool, include_trashed: bool, max_length: int|null, ascii_only: bool, ascii_lang: string|null}
  */
 trait Sluggable
 {
@@ -35,7 +40,7 @@ trait Sluggable
     {
         if (! empty($this->fillable)) {
             $this->fillable = array_values(array_unique(array_merge(
-                $this->fillable,
+                array_filter($this->fillable, 'is_string'),
                 array_keys($this->getSluggableDefinitions())
             )));
         }
@@ -154,7 +159,9 @@ trait Sluggable
     /**
      * Resolve the slug definitions as [column => options].
      *
-     * @return array<string, array<string, mixed>>
+     * @internal
+     *
+     * @return array<string, SluggableOptions>
      */
     protected function getSluggableDefinitions(): array
     {
@@ -179,19 +186,58 @@ trait Sluggable
             'ascii_lang' => 'en',
         ], (array) config('pharaonic.sluggable', []));
 
+        $resolved = [];
+
         foreach ($definitions as $column => $definition) {
             if (! is_array($definition) || ! array_key_exists('source', $definition)) {
                 $definition = ['source' => $definition];
             }
 
-            $definitions[$column] = array_merge($defaults, $definition);
+            $resolved[(string) $column] = $this->normalizeSluggableOptions(array_merge($defaults, $definition));
         }
 
-        return $definitions;
+        return $resolved;
+    }
+
+    /**
+     * Give every option its expected type, coercing scalars the way PHP's
+     * non-strict mode did before (a numeric max_length, a scalar separator).
+     *
+     * @param  array<mixed>  $options
+     * @return SluggableOptions
+     */
+    private function normalizeSluggableOptions(array $options): array
+    {
+        $maxLength = $options['max_length'] ?? null;
+        $language = $options['ascii_lang'] ?? null;
+
+        return [
+            'source' => $options['source'] ?? null,
+            'separator' => $this->sluggableString($options['separator'] ?? '-'),
+            'unique' => (bool) ($options['unique'] ?? true),
+            'on_create' => (bool) ($options['on_create'] ?? true),
+            'on_update' => (bool) ($options['on_update'] ?? false),
+            'include_trashed' => (bool) ($options['include_trashed'] ?? false),
+            'max_length' => is_numeric($maxLength) && (int) $maxLength > 0 ? (int) $maxLength : null,
+            'ascii_only' => (bool) ($options['ascii_only'] ?? false),
+            'ascii_lang' => $language === null ? null : $this->sluggableString($language),
+        ];
+    }
+
+    /**
+     * The string form of a scalar or Stringable value; an empty string otherwise.
+     *
+     * @param  mixed  $value
+     */
+    private function sluggableString($value): string
+    {
+        return is_scalar($value) || $value instanceof Stringable ? (string) $value : '';
     }
 
     /**
      * Cache declarations only: defaults are resolved for each model instance.
+     *
+     * @internal
      *
      * @return array<string, array<string, mixed>>
      */
@@ -206,7 +252,7 @@ trait Sluggable
                 $configuration = $attribute->newInstance();
 
                 if (array_key_exists($configuration->target, $definitions)) {
-                    throw new InvalidArgumentException('Duplicate Sluggable target: '.$configuration->target);
+                    throw new InvalidArgumentException(self::sluggableMessage('duplicate_target', ['target' => $configuration->target]));
                 }
 
                 $definitions[$configuration->target] = $configuration->toArray();
@@ -220,6 +266,8 @@ trait Sluggable
 
     /**
      * Generate every configured slug for the current save.
+     *
+     * @internal
      */
     protected function generateSlugs(bool $updating): void
     {
@@ -242,7 +290,7 @@ trait Sluggable
             }
 
             $slug = $this->makeSlug($options);
-            $current = (string) $this->getAttribute($column);
+            $current = $this->sluggableString($this->getAttribute($column));
 
             if ($updating && $slug !== null && $this->isSameSlug($current, $slug, $options['separator'])) {
                 continue;
@@ -262,6 +310,8 @@ trait Sluggable
      * A locale without a slug gets one when on_create is on; an existing slug is
      * regenerated only when on_update is on, its source changed in that locale
      * and the slug was not changed by hand.
+     *
+     * @internal
      */
     protected function generateTranslatedSlugs(): void
     {
@@ -271,7 +321,7 @@ trait Sluggable
             }
 
             foreach ($this->translatedSlugLocales($options['source']) as $locale) {
-                $current = (string) $this->translationValue($column, $locale);
+                $current = $this->sluggableString($this->translationValue($column, $locale));
 
                 if ($current === '') {
                     if (! $options['on_create']) {
@@ -300,6 +350,8 @@ trait Sluggable
 
     /**
      * Whether the column is a translated field of a Laravel Translatable model.
+     *
+     * @internal
      */
     protected function isTranslatedSlug(string $column): bool
     {
@@ -308,6 +360,8 @@ trait Sluggable
 
     /**
      * The locales to slug: those of a translated source, otherwise those the model has.
+     *
+     * @internal
      *
      * @param  mixed  $source
      * @return list<string>
@@ -331,13 +385,15 @@ trait Sluggable
         $translated = self::callIfExists($this, 'getTranslatedLocales');
 
         foreach (is_array($translated) ? $translated : [] as $locale) {
-            $locales[] = (string) $locale;
+            $locales[] = $this->sluggableString($locale);
         }
 
         return $locales !== [] ? $locales : [$this->currentSlugLocale()];
     }
 
     /**
+     * @internal
+     *
      * @param  mixed  $source
      */
     protected function slugSourceIsDirty($source, string $locale): bool
@@ -350,6 +406,8 @@ trait Sluggable
     }
 
     /**
+     * @internal
+     *
      * @return mixed
      */
     protected function translationValue(string $field, string $locale)
@@ -357,6 +415,7 @@ trait Sluggable
         return self::callIfExists($this, 'getTranslation', [$field, $locale]);
     }
 
+    /** @internal */
     protected function translationIsDirty(string $field, string $locale): bool
     {
         return self::callIfExists($this, 'isTranslationDirty', [$field, $locale]) === true;
@@ -364,6 +423,8 @@ trait Sluggable
 
     /**
      * An exact (or, with $like, an "or like") condition on one locale of a translated slug.
+     *
+     * @internal
      */
     protected function whereTranslatedSlug(Builder $query, string $column, string $value, string $locale, bool $like = false): void
     {
@@ -373,6 +434,8 @@ trait Sluggable
     /**
      * Call a Laravel Translatable method when the object has it, null otherwise.
      * Sluggable never requires Translatable, so its methods are called by name.
+     *
+     * @internal
      *
      * @param  array<int, mixed>  $arguments
      * @return mixed
@@ -384,6 +447,7 @@ trait Sluggable
         return method_exists($target, $method) && is_callable($callback) ? $callback(...$arguments) : null;
     }
 
+    /** @internal */
     protected function currentSlugLocale(): string
     {
         $locale = config('app.locale');
@@ -396,27 +460,33 @@ trait Sluggable
      * slug, the source is read in $locale; a callable source receives it as its
      * second argument.
      *
-     * @param  array<string, mixed>  $options
+     * @internal
+     *
+     * @param  SluggableOptions  $options
+     *
+     * @throws InvalidArgumentException when the source is neither an attribute name nor a callable.
      */
     protected function makeSlug(array $options, ?string $locale = null): ?string
     {
         $source = $options['source'];
 
-        if (! is_string($source)) {
+        if (is_string($source)) {
+            $value = $locale !== null && $this->isTranslatedSlug($source)
+                ? $this->translationValue($source, $locale)
+                : $this->getAttribute($source);
+        } elseif (is_callable($source)) {
             $value = $source($this, $locale);
-        } elseif ($locale !== null && $this->isTranslatedSlug($source)) {
-            $value = $this->translationValue($source, $locale);
         } else {
-            $value = $this->getAttribute($source);
+            throw new InvalidArgumentException(self::sluggableMessage('invalid_source', ['type' => get_debug_type($source)]));
         }
 
-        $slug = Slugify::of((string) $value, new SlugOptions(
+        $slug = Slugify::of($this->sluggableString($value), new SlugOptions(
             $options['separator'],
             true,
-            (bool) $options['ascii_only'],
+            $options['ascii_only'],
             $options['ascii_lang'],
             true,
-            $options['max_length'] ? (int) $options['max_length'] : null
+            $options['max_length']
         ))->toString();
 
         return $slug === '' ? null : $slug;
@@ -425,7 +495,9 @@ trait Sluggable
     /**
      * Append the next free suffix (slug, slug-2, slug-3, ...) using one query per check.
      *
-     * @param  array<string, mixed>  $options
+     * @internal
+     *
+     * @param  SluggableOptions  $options
      */
     protected function makeSlugUnique(string $column, string $slug, array $options, bool $shortened = false): string
     {
@@ -458,7 +530,9 @@ trait Sluggable
     /**
      * The same as makeSlugUnique(), within one locale of a translated slug.
      *
-     * @param  array<string, mixed>  $options
+     * @internal
+     *
+     * @param  SluggableOptions  $options
      */
     protected function makeTranslatedSlugUnique(string $column, string $slug, string $locale, array $options, bool $shortened = false): string
     {
@@ -497,8 +571,10 @@ trait Sluggable
      * The slug itself when free, otherwise slug + separator + next suffix,
      * shortened (and looked up again through $again) to fit max_length.
      *
-     * @param  array<int, mixed>  $taken
-     * @param  array<string, mixed>  $options
+     * @internal
+     *
+     * @param  array<mixed>  $taken
+     * @param  SluggableOptions  $options
      * @param  callable(string): string  $again
      */
     protected function nextFreeSlug(string $slug, array $taken, array $options, bool $shortened, callable $again): string
@@ -513,13 +589,13 @@ trait Sluggable
         $suffix = 1;
 
         foreach ($taken as $value) {
-            if (preg_match($pattern, (string) $value, $matches)) {
+            if (preg_match($pattern, $this->sluggableString($value), $matches)) {
                 $suffix = max($suffix, (int) $matches[1]);
             }
         }
 
         $suffix = $separator.($suffix + 1);
-        $maxLength = $options['max_length'] ? (int) $options['max_length'] : null;
+        $maxLength = $options['max_length'];
 
         if ($maxLength !== null && mb_strlen($slug.$suffix) > $maxLength) {
             $base = mb_substr($slug, 0, max(0, $maxLength - mb_strlen($suffix)));
@@ -539,10 +615,24 @@ trait Sluggable
 
     /**
      * Whether the current value is already this slug or one of its unique variants.
+     *
+     * @internal
      */
     protected function isSameSlug(string $current, string $slug, string $separator): bool
     {
         return $current === $slug
             || preg_match('/^'.preg_quote($slug.$separator, '/').'\d+$/u', $current) === 1;
+    }
+
+    /**
+     * A package message in the current locale.
+     *
+     * @param  array<string, string>  $replace
+     */
+    private static function sluggableMessage(string $key, array $replace = []): string
+    {
+        $message = trans('sluggable::messages.'.$key, $replace);
+
+        return is_string($message) ? $message : $key;
     }
 }

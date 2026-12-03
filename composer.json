@@ -19,6 +19,7 @@
         }
     ],
     "support": {
+        "docs": "https://pharaonic.dev/packages/laravel/sluggable",
         "issues": "https://github.com/Pharaonic/laravel-sluggable/issues",
         "source": "https://github.com/Pharaonic/laravel-sluggable"
     },
@@ -28,13 +29,13 @@
         "illuminate/database": "^13.0",
         "illuminate/support": "^13.0",
         "illuminate/view": "^13.0",
-        "pharaonic/php-slugify": "~8.3.1 || ~8.4.0 || ~8.5.0"
+        "pharaonic/php-slugify": "~8.3.2 || ~8.4.1 || ~8.5.1"
     },
     "require-dev": {
-        "laravel/pint": "^1.21",
+        "laravel/pint": "^1.20",
         "orchestra/testbench": "^11.0",
         "pharaonic/laravel-translatable": "^13.1",
-        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan": "^2.1.33",
         "phpunit/phpunit": "^12.5.8 || ^13.0"
     },
     "suggest": {
@@ -58,23 +59,29 @@
         }
     },
     "scripts": {
-        "test": "phpunit",
-        "analyse": "phpstan analyse --no-progress",
-        "style": "pint --test",
-        "format": "pint",
+        "test": "@php vendor/bin/phpunit",
+        "analyse": "@php vendor/bin/phpstan analyse --memory-limit=1G",
+        "format": "@php vendor/bin/pint",
+        "format:check": "@php vendor/bin/pint --test",
+        "security": "@composer audit",
         "check": [
-            "@style",
+            "@composer validate --strict",
+            "@format:check",
             "@analyse",
-            "@test"
+            "@test",
+            "@security"
         ]
     },
     "config": {
-        "sort-packages": true,
+        "audit": {
+            "abandoned": "report"
+        },
         "policy": {
             "advisories": {
                 "block": false
             }
-        }
+        },
+        "sort-packages": true
     },
     "minimum-stability": "stable",
     "prefer-stable": true

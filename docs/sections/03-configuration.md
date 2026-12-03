@@ -42,6 +42,16 @@ The `$sluggable` property has no per-slug options, so it always uses the config.
 The config is read each time a model is saved, not once at boot. Changing it at runtime with `config(['pharaonic.sluggable.on_update' => true])` applies to the next save, which is handy in tests and seeders.
 :::
 
+### Translations
+
+The package's exception messages are translated in English and Arabic under the `sluggable` namespace, and follow the application locale. Publish them to change the wording:
+
+```bash title="Terminal" no-line-numbers
+php artisan vendor:publish --tag=sluggable-translations
+```
+
+This creates `lang/vendor/sluggable/{en,ar}/messages.php`, which take precedence over the package's files.
+
 :::info Unicode by Default
 With `ascii_only` set to `false`, slugs keep non-Latin letters: `مرحبا بالعالم` becomes `مرحبا-بالعالم`. Browsers display these URLs as written and encode them automatically.
 :::

@@ -38,6 +38,16 @@ per-slug option  →  config/pharaonic/sluggable.php  →  package default
 
 The `$sluggable` property has no per-slug options, so it always uses the config.
 
+### Translations
+
+The package's exception messages are translated in English and Arabic under the `sluggable` namespace, and follow the application locale. Publish them to change the wording:
+
+```bash title="Terminal" no-line-numbers
+php artisan vendor:publish --tag=sluggable-translations
+```
+
+This creates `resources/lang/vendor/sluggable/{en,ar}/messages.php`, which take precedence over the package's files.
+
 :::info Unicode by Default
 With `ascii_only` set to `false`, slugs keep non-Latin letters: `مرحبا بالعالم` becomes `مرحبا-بالعالم`. Browsers display these URLs as written and encode them automatically.
 :::

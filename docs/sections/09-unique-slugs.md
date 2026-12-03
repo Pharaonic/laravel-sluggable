@@ -41,6 +41,22 @@ For models using `SoftDeletes`, trashed rows are ignored by default, so a new re
 The unique index created by `$table->sluggable()` also covers trashed rows. If you keep `include_trashed` disabled on a soft-deleting model, saving a slug that a trashed row still holds will fail at the database. Enable `include_trashed` for those models.
 :::
 
+### Concurrent Saves
+
+The free slug is chosen with a query before the insert. When two requests save the same title at the same moment, both can pick the same slug. The unique index created by `$table->sluggable()` rejects the second insert with an `Illuminate\Database\QueryException`; the package doesn't retry. Catch it and save again to get the next free slug:
+
+```php
+use Illuminate\Database\QueryException;
+
+try {
+    $post = Post::create($attributes);
+} catch (QueryException $exception) {
+    $post = Post::create($attributes); // "hello-2"
+}
+```
+
+Without the unique index, both rows keep the same slug. Translated slugs can't have a database index, so the same applies to them (see [Translated Slugs](#translated-slugs)).
+
 ### Disabling Uniqueness
 
 Set `unique` to `false` to store the slug as is. Use a plain `$table->string()` column (or `->index()` instead of a unique index) in that case.

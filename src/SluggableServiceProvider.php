@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Sluggable;
 
 use Closure;
@@ -33,14 +35,20 @@ class SluggableServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Blade::directive('slug', function ($expression) {
-            return "<?php echo slug($expression); ?>";
+        Blade::directive('slug', static function (?string $expression): string {
+            return '<?php echo slug('.($expression ?? '').'); ?>';
         });
+
+        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'sluggable');
 
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__.'/../config/sluggable.php' => $this->app->configPath('pharaonic/sluggable.php'),
             ], ['pharaonic', 'laravel-sluggable', 'pharaonic-config', 'sluggable-config']);
+
+            $this->publishes([
+                __DIR__.'/../resources/lang' => $this->app->resourcePath('lang/vendor/sluggable'),
+            ], ['pharaonic', 'laravel-sluggable', 'pharaonic-translations', 'sluggable-translations']);
         }
     }
 }

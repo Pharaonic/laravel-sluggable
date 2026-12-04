@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## 11.5.0 - Unreleased
+
+### Added
+
+- English and Arabic translations of the package's exception messages under the `sluggable` namespace, published with the `sluggable-translations` and `pharaonic-translations` tags (and with `laravel-sluggable` and `pharaonic`).
+
+### Changed
+
+- Every PHP file declares strict types. Slug options are normalized before use, so a numeric `max_length` such as `'10'` and a scalar separator are still accepted.
+- The exception messages follow the application locale.
+- `pharaonic/php-slugify` `~8.2.2 || ~8.3.2 || ~8.4.1` (was `~8.2.1 || ~8.3.1 || ~8.4.0`).
+
+### Behavior Changes from 11.4.x
+
+- A slug source that is neither an attribute name nor a callable throws `InvalidArgumentException` with a translated message, instead of PHP's `Error` about calling a non-callable.
+
+### Compatibility
+
+- No public method, option, macro, directive or publish tag changed. Messages in the `en` locale are unchanged.
+- Development only: PHPStan runs at level max, the Composer scripts run on the invoking PHP (`@php`), `laravel/pint` `^1.20`, `phpstan/phpstan` `^2.1.1` and `phpunit/phpunit` `^10.5.62 || ^11.5.50` are the floors, and the Laravel 11 framework-tree advisories are ignored for the package's own install. CI runs validation, style, analysis, tests (PHP 8.2 to 8.4, lowest and highest, Ubuntu and Windows), MySQL 8.4, MariaDB 11 and PostgreSQL 16, the security audit and an archive check behind one quality gate.
+- Documentation: an upgrade guide, a Concurrent Saves section, translation publishing, and section files numbered in sidebar order.
+
 ## 11.4.0 - 2026-11-30
 
 ### Added

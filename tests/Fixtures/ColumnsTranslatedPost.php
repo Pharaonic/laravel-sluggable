@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Sluggable\Tests\Fixtures;
 
 use Illuminate\Database\Eloquent\Model;
@@ -32,7 +34,9 @@ class ColumnsTranslatedPost extends Model implements ColumnsTranslatable
     public function sluggable(): array
     {
         return ['slug' => function (self $post, ?string $locale) {
-            return $post->code.' '.$post->getTranslation('title', (string) $locale);
+            $title = $post->getTranslation('title', (string) $locale);
+
+            return $post->code.' '.(is_string($title) ? $title : '');
         }];
     }
 }

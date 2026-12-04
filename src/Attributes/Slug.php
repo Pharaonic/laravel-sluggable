@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Sluggable\Attributes;
 
 use Attribute;
@@ -21,16 +23,32 @@ class Slug
         public ?string $ascii_lang = null
     ) {
         if (trim($target) === '' || trim($source) === '') {
-            throw new InvalidArgumentException('Sluggable source and target must not be empty.');
+            throw new InvalidArgumentException(self::message('empty_definition'));
         }
     }
 
-    /** @return array<string, mixed> */
+    /** @return array<string, string|int|bool> */
     public function toArray(): array
     {
-        $options = get_object_vars($this);
-        unset($options['target']);
+        $options = [
+            'source' => $this->source,
+            'separator' => $this->separator,
+            'unique' => $this->unique,
+            'on_create' => $this->on_create,
+            'on_update' => $this->on_update,
+            'include_trashed' => $this->include_trashed,
+            'max_length' => $this->max_length,
+            'ascii_only' => $this->ascii_only,
+            'ascii_lang' => $this->ascii_lang,
+        ];
 
         return array_filter($options, static fn ($value) => $value !== null);
+    }
+
+    private static function message(string $key): string
+    {
+        $message = trans('sluggable::messages.'.$key);
+
+        return is_string($message) ? $message : $key;
     }
 }

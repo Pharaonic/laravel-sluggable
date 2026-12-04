@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 10.5.0 - Unreleased
+
+### Added
+
+- Laravel Boost resources: a `resources/boost/guidelines/core.blade.php` guideline, installed by `php artisan boost:install` with Boost 1 on Laravel 10.49 and later, and a `sluggable-development` skill, a Boost 2 addition that Laravel 10 does not install. The docs have an AI Ready section.
+
 ## 10.4.0 - 2026-12-04
 
 ### Added

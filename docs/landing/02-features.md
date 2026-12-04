@@ -23,4 +23,7 @@ items:
   - icon: translate
     title: Unicode & ASCII
     text: Keeps Arabic and other scripts by default, or transliterates to ASCII with one config switch.
+  - icon: bot
+    title: AI Ready
+    text: "Ships a Laravel Boost guideline, installed by `php artisan boost:install`, so Claude Code, Cursor, Codex or Copilot know the package; the `sluggable-development` skill is a Boost 2 addition."
 ---

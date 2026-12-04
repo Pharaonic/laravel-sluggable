@@ -34,6 +34,10 @@ Not by default. `on_update` is `false`, so links stay stable. Enable it globally
 
 Yes. Slugs keep Unicode letters by default (`مرحبا-بالعالم`). Set `ascii_only` to `true` to transliterate them to ASCII instead.
 
+## Is {package.name} AI ready?
+
+Yes. It ships a Laravel Boost guideline and a `sluggable-development` skill. Run `php artisan boost:install` in an application that uses Laravel Boost, and your coding agent (Claude Code, Cursor, Codex, Copilot…) learns how to declare, generate and look up slugs. On Laravel 10, Boost 1 installs the guideline; the skill needs Boost 2.
+
 ## Is {package.name} free to use?
 
 Yes. {package.name} is open source under the {package.license} license, so you can use it in personal and commercial projects.

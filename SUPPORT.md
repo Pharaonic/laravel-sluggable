@@ -1,8 +1,21 @@
 # Support
 
-- **Documentation:** [pharaonic.dev/packages/laravel/sluggable](https://pharaonic.dev/packages/laravel/sluggable)
-- **Questions and help:** [Pharaonic Discord](https://discord.gg/XQG9RhvEvf)
-- **Bugs and feature requests:** [GitHub issues](https://github.com/Pharaonic/laravel-sluggable/issues)
-- **Security vulnerabilities:** see [SECURITY.md](SECURITY.md); do not open a public issue.
+## Bugs
 
-Slug transformation itself (transliteration, Unicode, emoji, language rules) belongs to [pharaonic/php-slugify](https://github.com/Pharaonic/php-slugify).
+Use the repository bug report form and include a minimal reproduction whenever possible.
+
+## Feature requests
+
+Use the feature request form and describe the problem/use case before proposing implementation details.
+
+## Documentation
+
+Use the documentation issue form for missing, incorrect, or unclear documentation.
+
+## Security
+
+Do not report vulnerabilities through public issues. Follow `SECURITY.md`.
+
+## Slug transformation
+
+Transliteration, Unicode and language rules come from [pharaonic/php-slugify](https://github.com/Pharaonic/php-slugify); report those there.

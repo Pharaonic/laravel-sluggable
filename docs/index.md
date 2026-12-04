@@ -19,13 +19,13 @@ breadcrumbs:
 card:
   topic: seo
   icon: tag
-  tags: slug sluggable slugify eloquent model url seo unique permalink unicode transliteration
+  tags: slug sluggable slugify eloquent model url seo unique permalink unicode transliteration ai-ready laravel-boost
   description: Unique slugs for Eloquent models. One property for the common case, any number of slug columns when you need more.
 
 seo:
   title: "{package.fullName} - Eloquent Slug Package for Laravel"
   description: "{package.name} is a Laravel package that generates unique, URL-friendly slugs for Eloquent models, with multiple slug columns, callable sources and Unicode support. {package.downloadsShort}+ downloads, {package.license} licensed."
-  keywords: laravel slug, laravel sluggable, eloquent slug, unique slug, slugify, seo url, permalink, unicode slug, multiple slugs
+  keywords: laravel slug, laravel sluggable, eloquent slug, unique slug, slugify, seo url, permalink, unicode slug, multiple slugs, laravel boost, ai ready
   author: Pharaonic
   images:
     - "{package.cover}"

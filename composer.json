@@ -19,6 +19,7 @@
         }
     ],
     "support": {
+        "docs": "https://pharaonic.dev/packages/laravel/sluggable",
         "issues": "https://github.com/Pharaonic/laravel-sluggable/issues",
         "source": "https://github.com/Pharaonic/laravel-sluggable"
     },
@@ -28,14 +29,14 @@
         "illuminate/database": "^7.30",
         "illuminate/support": "^7.30",
         "illuminate/view": "^7.30",
-        "pharaonic/php-slugify": "~8.0.4"
+        "pharaonic/php-slugify": "~8.0.5"
     },
     "require-dev": {
-        "laravel/pint": "^1.0",
+        "laravel/pint": "^1.5",
         "orchestra/testbench": "^5.20",
         "pharaonic/laravel-translatable": "^7.1",
         "phpstan/phpstan": "^2.1",
-        "phpunit/phpunit": "^9.6"
+        "phpunit/phpunit": "^9.6.33"
     },
     "suggest": {
         "pharaonic/laravel-translatable": "^7.1, for one slug per locale on translated models."
@@ -58,23 +59,34 @@
         }
     },
     "scripts": {
-        "test": "phpunit",
-        "analyse": "phpstan analyse --no-progress",
-        "style": "pint --test",
-        "format": "pint",
+        "test": "@php vendor/bin/phpunit",
+        "analyse": "@php vendor/bin/phpstan analyse --memory-limit=1G",
+        "format": "@php vendor/bin/pint",
+        "format:check": "@php vendor/bin/pint --test",
+        "security": "@composer audit",
         "check": [
-            "@style",
+            "@composer validate --strict",
+            "@format:check",
             "@analyse",
-            "@test"
+            "@test",
+            "@security"
         ]
     },
     "config": {
-        "sort-packages": true,
+        "audit": {
+            "abandoned": "report"
+        },
         "policy": {
             "advisories": {
-                "block": false
+                "block": false,
+                "ignore": {
+                    "laravel/framework": "No fixed release within Laravel 7; the application chooses the framework release.",
+                    "league/commonmark": "No fixed release within Laravel 7; the application chooses the framework release.",
+                    "league/flysystem": "No fixed release within Laravel 7; the application chooses the framework release."
+                }
             }
-        }
+        },
+        "sort-packages": true
     },
     "minimum-stability": "stable",
     "prefer-stable": true

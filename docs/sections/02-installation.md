@@ -5,7 +5,7 @@ Install the package with Composer. Laravel discovers the service provider automa
 ### Requirements
 
 - PHP 8.2, 8.3 or 8.4
-- Laravel 11.x
+- Laravel 11.15 or later
 - `pharaonic/php-slugify` 8.2.2+ on PHP 8.2, 8.3.2+ on PHP 8.3 or 8.4.1+ on PHP 8.4 (installed automatically)
 
 ### Composer Installation

@@ -9,4 +9,4 @@ buttons:
     icon: arrow-right
 ---
 
-Read the full documentation for installation, configuration, the `$sluggable` property, multiple slug columns, callable sources, per-slug options, unique suffixes and maximum length, update behavior, the migration macro, the `@slug` Blade directive, and real-world examples.
+Read the full documentation for installation, configuration, the `$sluggable` property, multiple slug columns, callable sources, per-slug options, unique suffixes and maximum length, update behavior, the migration macro, the `@slug` Blade directive, Laravel Boost, and real-world examples.

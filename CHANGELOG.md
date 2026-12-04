@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 8.4.1 - Unreleased
+
+### Fixed
+
+- Docs: the Translated Slugs page and the `Sluggable` docblock name Laravel Translatable 8.1, the release this line needs (they said 6.1).
+
 ## 8.4.0 - 2026-12-04
 
 ### Added

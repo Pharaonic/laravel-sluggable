@@ -13,6 +13,7 @@
   - [Updates & Manual Slugs](#updates)
   - [Migration Macro](#migration-macro)
   - [Blade Directive](#blade-directive)
+  - [AI Ready](#ai-ready)
 - API Reference
   - [Methods & Options](#api-reference)
 - Examples

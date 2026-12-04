@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 13.5.0 - Unreleased
+
+### Added
+
+- Supports PHP 8.6, with `pharaonic/php-slugify` 8.6.0+.
+- Laravel Boost resources: a `resources/boost/guidelines/core.blade.php` guideline and a `sluggable-development` skill, installed by `php artisan boost:install`. The docs have an AI Ready section.
+
 ## 13.4.0 - 2026-12-04
 
 ### Added

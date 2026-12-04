@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Sluggable\Tests\Fixtures;
 
 /**
@@ -21,7 +23,7 @@ class MultiSlugPost extends Post
         return static::$definitions ?? [
             'slug' => 'title',
             'seo_slug' => 'seo_title',
-            'category_slug' => fn (self $model) => optional($model->category)->name ?? '',
+            'category_slug' => fn (self $model) => $model->category === null ? '' : $model->category->name,
         ];
     }
 }

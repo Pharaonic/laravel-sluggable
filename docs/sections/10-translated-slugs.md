@@ -1,6 +1,6 @@
 ## Translated Slugs
 
-With [Laravel Translatable](https://pharaonic.dev/packages/laravel/translatable) 6.1 or later, a slug that is one of the model's translated fields gets one slug per locale. Each is made from the source in the same locale and is unique within that locale only. It works with every Translatable strategy: json, columns and table.
+With [Laravel Translatable](https://pharaonic.dev/packages/laravel/translatable) 12.1 or later, a slug that is one of the model's translated fields gets one slug per locale. Each is made from the source in the same locale and is unique within that locale only. It works with every Translatable strategy: json, columns and table.
 
 ```php title="app/Models/Page.php"
 use Illuminate\Database\Eloquent\Model;

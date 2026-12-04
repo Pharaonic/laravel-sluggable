@@ -21,7 +21,7 @@ use Stringable;
  * Priority: sluggable() method, class attributes, then property; never merged.
  *
  * A slug column that is a translated field of a Laravel Translatable model
- * (6.1+) gets one slug per locale, made from the source in that locale and
+ * (8.1+) gets one slug per locale, made from the source in that locale and
  * unique within it, when the model's translations are saved.
  *
  * @phpstan-type SluggableOptions array{source: mixed, separator: string, unique: bool, on_create: bool, on_update: bool, include_trashed: bool, max_length: int|null, ascii_only: bool, ascii_lang: string|null}

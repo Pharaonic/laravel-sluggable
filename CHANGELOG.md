@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## 7.4.1 - Unreleased
+## 7.4.1 - 2026-12-04
 
 ### Fixed
 

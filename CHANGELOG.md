@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## 9.4.0 - Unreleased
+
+### Added
+
+- English and Arabic translations of the package's exception messages under the `sluggable` namespace, published with the `sluggable-translations` and `pharaonic-translations` tags (and with `laravel-sluggable` and `pharaonic`).
+
+### Changed
+
+- Every PHP file declares strict types. Slug options are normalized before use, so a numeric `max_length` such as `'10'` and a scalar separator are still accepted.
+- The exception messages follow the application locale.
+- `pharaonic/php-slugify` `~8.0.5 || ~8.1.3 || ~8.2.2` (was `~8.0.4 || ~8.1.2 || ~8.2.1`).
+
+### Behavior Changes from 9.3.x
+
+- A slug source that is neither an attribute name nor a callable throws `InvalidArgumentException` with a translated message, instead of PHP's `Error` about calling a non-callable.
+
+### Compatibility
+
+- No public method, option, macro, directive or publish tag changed. Messages in the `en` locale are unchanged.
+- Development only: PHPStan runs at level max, the Composer scripts run on the invoking PHP (`@php`), `laravel/pint` `^1.5`, `phpstan/phpstan` `^2.1.1` and `phpunit/phpunit` `^9.6.33` are the floors, and the Laravel 9 framework-tree advisories are ignored for the package's own install. CI runs validation, style, analysis, tests (PHP 8.0 to 8.2, lowest and highest, Ubuntu and Windows), MySQL 8.4, MariaDB 11 and PostgreSQL 16, the security audit and an archive check behind one quality gate.
+- Documentation: an upgrade guide, a Concurrent Saves section, translation publishing, and section files numbered in sidebar order.
+
 ## 9.3.0 - 2026-11-30
 
 ### Added

@@ -8,6 +8,14 @@ All notable changes to this project will be documented in this file.
 
 - Laravel Boost resources: a `resources/boost/guidelines/core.blade.php` guideline and a `sluggable-development` skill, installed by `php artisan boost:install` on Laravel 11.45.3 and later (Boost 2 installs both, Boost 1 the guideline only). The docs have an AI Ready section.
 
+### Changed
+
+- Requires Laravel 11.15 or later: `illuminate/contracts`, `illuminate/database`, `illuminate/support` and `illuminate/view` `^11.15` (was `^11.0`). Laravel 11.15 is the first release whose Eloquent `Builder` is generic, which the package's `Builder<static>` types need for static analysis at the lowest dependencies. The code itself is unchanged.
+
+### Compatibility
+
+- Development only: `orchestra/testbench` `^9.2` (was `^9.0`), the first release that runs on Laravel 11.15.
+
 ## 11.5.0 - 2026-12-04
 
 ### Added

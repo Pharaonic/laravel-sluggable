@@ -4,6 +4,10 @@
 
 Minor and patch releases on the 11.x line need no code changes. Read the [changelog](https://github.com/Pharaonic/laravel-sluggable/blob/11.x/CHANGELOG.md) for each release; the behavior changes it lists are the ones below.
 
+#### 11.5 → 11.6
+
+Laravel 11.15 or later is required (`illuminate/*` `^11.15`). On an earlier Laravel 11 release, update Laravel first, or stay on 11.5.
+
 #### 11.4 → 11.5
 
 - Every package file declares strict types. Slug options from the config, the `sluggable()` method or a `Slug` attribute are still accepted as before: a numeric `max_length` such as `'10'` keeps working.

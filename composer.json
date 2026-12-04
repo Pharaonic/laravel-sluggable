@@ -25,15 +25,15 @@
     },
     "require": {
         "php": ">=8.2 <8.5",
-        "illuminate/contracts": "^11.0",
-        "illuminate/database": "^11.0",
-        "illuminate/support": "^11.0",
-        "illuminate/view": "^11.0",
+        "illuminate/contracts": "^11.15",
+        "illuminate/database": "^11.15",
+        "illuminate/support": "^11.15",
+        "illuminate/view": "^11.15",
         "pharaonic/php-slugify": "~8.2.2 || ~8.3.2 || ~8.4.1"
     },
     "require-dev": {
         "laravel/pint": "^1.20",
-        "orchestra/testbench": "^9.0",
+        "orchestra/testbench": "^9.2",
         "pharaonic/laravel-translatable": "^11.1",
         "phpstan/phpstan": "^2.1.1",
         "phpunit/phpunit": "^10.5.62 || ^11.5.50"

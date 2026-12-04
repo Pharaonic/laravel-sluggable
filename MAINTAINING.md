@@ -28,6 +28,7 @@ Configuration keys (`pharaonic.sluggable.*`), publish tags, and registered Blade
 - Uniqueness is chosen with one query before the insert. The unique index from `$table->sluggable()` is the guarantee under concurrent saves; the package does not retry a rejected insert, and translated slugs cannot have an index. Both limits are documented.
 - `pharaonic/laravel-translatable` (`^11.1` on 11.x) is a `require-dev` and `suggest` dependency only. Translatable methods are called by name, so the package never requires it.
 - The protected trait helpers are internal; they become methods of every consuming model, so keep their names specific.
+- On `11.x`, `illuminate/*` start at `^11.15`, the first Laravel 11 release with a generic Eloquent `Builder`, so PHPStan at the lowest dependencies accepts the `Builder<static>` types.
 - From `10.x` on, the package ships Laravel Boost resources: `resources/boost/guidelines/core.blade.php` and `resources/boost/skills/sluggable-development/SKILL.md`, checked by `tests/Unit/BoostResourcesTest.php`. They describe only public API, stay the same on every line from `10.x` except the guideline's note on which Boost installs the skill and the skill's Laravel Translatable version, and change with the API. The guideline is a Blade file: the `@slug` directive appears only inside `@verbatim`, or Boost would compile it. The lines below `10.x` have none, because Boost needs Laravel 10.
 
 ## Branch notes

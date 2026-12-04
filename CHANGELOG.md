@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## 10.4.0 - Unreleased
+## 10.4.0 - 2026-12-04
 
 ### Added
 

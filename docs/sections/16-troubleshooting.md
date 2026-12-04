@@ -18,7 +18,7 @@ The model (or a parent class) defines a `sluggable()` method. The method always 
 
 - The model uses `SoftDeletes` and a trashed row still holds the slug. Enable `include_trashed`.
 - `unique` is disabled for a column that has a unique index. Remove the index or enable `unique`.
-- Two requests saved the same slug at the same moment. The index did its job: catch the exception and retry the save.
+- Two requests saved the same slug at the same moment. The index did its job: catch the exception and save again (see [Concurrent Saves](#unique-slugs)).
 
 ### `Column not found: seo_slug`
 

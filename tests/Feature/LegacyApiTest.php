@@ -1,9 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Pharaonic\Laravel\Sluggable\Tests\Feature;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Pharaonic\Laravel\Sluggable\Tests\Fixtures\Post;
 use Pharaonic\Laravel\Sluggable\Tests\TestCase;
@@ -47,9 +51,15 @@ class LegacyApiTest extends TestCase
 
     public function test_migration_macro_adds_a_unique_index(): void
     {
-        $indexes = collect(\DB::select("PRAGMA index_list('posts')"))->where('unique', 1)->pluck('name');
+        DB::table('posts')->insert(['title' => 'First', 'slug' => 'taken', 'seo_slug' => 'seo-taken']);
 
-        $this->assertContains('posts_slug_unique', $indexes);
-        $this->assertContains('posts_seo_slug_unique', $indexes);
+        foreach (['slug' => 'taken', 'seo_slug' => 'seo-taken'] as $column => $value) {
+            try {
+                DB::table('posts')->insert(['title' => 'Second', $column => $value]);
+                $this->fail("The {$column} column accepted a duplicate.");
+            } catch (QueryException $exception) {
+                $this->assertSame(1, DB::table('posts')->where($column, $value)->count());
+            }
+        }
     }
 }
